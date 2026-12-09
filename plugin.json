@@ -1,0 +1,239 @@
+{
+  "Id": "a7c3e9f2-4b81-4d6e-9f1a-2c8d5e0b7a13",
+  "Name": "i18n:plugin_name",
+  "Author": "qianlifeng",
+  "Version": "2.0.0",
+  "MinWoxVersion": "2.5.2",
+  "Description": "i18n:plugin_description",
+  "Icon": "relative:images/app.svg",
+  "TriggerKeywords": [
+    "hn"
+  ],
+  "Runtime": "WASM",
+  "Website": "https://github.com/qianlifeng/Wox.Plugin.HackerNews",
+  "Entry": "wox_plugin_hackernews.wasm",
+  "SupportedOS": [
+    "windows",
+    "linux",
+    "darwin"
+  ],
+  "Lifecycle": {
+    "Mode": "on_demand"
+  },
+  "Permissions": {
+    "Network": [
+      "hnrss.org",
+      "hn.algolia.com"
+    ],
+    "Capabilities": [
+      "open_url",
+      "clipboard_write"
+    ]
+  },
+  "Commands": [
+    {
+      "Command": "frontpage",
+      "Description": "i18n:topic.frontpage"
+    },
+    {
+      "Command": "newest",
+      "Description": "i18n:topic.newest"
+    },
+    {
+      "Command": "ask",
+      "Description": "i18n:topic.ask"
+    },
+    {
+      "Command": "show",
+      "Description": "i18n:topic.show"
+    },
+    {
+      "Command": "best",
+      "Description": "i18n:topic.best"
+    },
+    {
+      "Command": "active",
+      "Description": "i18n:topic.active"
+    },
+    {
+      "Command": "jobs",
+      "Description": "i18n:topic.jobs"
+    },
+    {
+      "Command": "launches",
+      "Description": "i18n:topic.launches"
+    },
+    {
+      "Command": "polls",
+      "Description": "i18n:topic.polls"
+    },
+    {
+      "Command": "classic",
+      "Description": "i18n:topic.classic"
+    },
+    {
+      "Command": "bestcomments",
+      "Description": "i18n:topic.bestcomments"
+    },
+    {
+      "Command": "newcomments",
+      "Description": "i18n:topic.newcomments"
+    },
+    {
+      "Command": "whoishiring",
+      "Description": "i18n:topic.whoishiring"
+    },
+    {
+      "Command": "topics",
+      "Description": "i18n:cmd.topics"
+    }
+  ],
+  "Features": [
+    {
+      "Name": "debounce",
+      "Params": {
+        "IntervalMs": 300
+      }
+    },
+    {
+      "Name": "ignoreAutoScore",
+      "Params": {}
+    }
+  ],
+  "SettingDefinitions": [
+    {
+      "Type": "select",
+      "Value": {
+        "Key": "default_topic",
+        "Label": "i18n:setting.default_topic",
+        "DefaultValue": "frontpage",
+        "Options": [
+          {
+            "Label": "i18n:topic.frontpage",
+            "Value": "frontpage"
+          },
+          {
+            "Label": "i18n:topic.newest",
+            "Value": "newest"
+          },
+          {
+            "Label": "i18n:topic.ask",
+            "Value": "ask"
+          },
+          {
+            "Label": "i18n:topic.show",
+            "Value": "show"
+          },
+          {
+            "Label": "i18n:topic.best",
+            "Value": "best"
+          },
+          {
+            "Label": "i18n:topic.active",
+            "Value": "active"
+          }
+        ]
+      }
+    },
+    {
+      "Type": "textbox",
+      "Value": {
+        "Key": "story_count",
+        "Label": "i18n:setting.story_count",
+        "Tooltip": "i18n:setting.story_count_tip",
+        "DefaultValue": "30",
+        "Style": {
+          "Width": 120
+        }
+      }
+    }
+  ],
+  "I18n": {
+    "en_US": {
+      "plugin_name": "Hacker News",
+      "plugin_description": "Browse Hacker News stories and discussions",
+      "cmd.topics": "Browse HN topics",
+      "setting.default_topic": "Default topic",
+      "setting.story_count": "Story count",
+      "setting.story_count_tip": "How many stories to fetch (1-60)",
+      "topic.frontpage": "Front page",
+      "topic.newest": "Newest stories",
+      "topic.ask": "Ask HN",
+      "topic.show": "Show HN",
+      "topic.best": "Best stories",
+      "topic.active": "Active discussions",
+      "topic.jobs": "Jobs",
+      "topic.launches": "Launches",
+      "topic.polls": "Polls",
+      "topic.pool": "Pool",
+      "topic.classic": "Classic",
+      "topic.invited": "Invited",
+      "topic.bestcomments": "Best comments",
+      "topic.newcomments": "New comments",
+      "topic.whoishiring": "Who is hiring",
+      "action.open": "Open article",
+      "action.comments": "Open comments",
+      "action.copy_title": "Copy title",
+      "action.copy_url": "Copy URL",
+      "action.copy_comments": "Copy comments URL",
+      "action.open_hn": "Open Hacker News",
+      "action.switch": "Switch topic",
+      "hint.switch": "Switch to another HN topic",
+      "error.fetch": "Failed to load Hacker News",
+      "error.empty": "No stories in this topic",
+      "error.none": "No matching stories",
+      "label.by": "by",
+      "label.comments": "comments",
+      "rel.just_now": "just now",
+      "rel.minutes_ago": "m ago",
+      "rel.hours_ago": "h ago",
+      "rel.days_ago": "d ago",
+      "rel.minutes_later": "m later",
+      "rel.hours_later": "h later",
+      "rel.days_later": "d later"
+    },
+    "zh_CN": {
+      "plugin_name": "Hacker News",
+      "plugin_description": "浏览 Hacker News 首页、话题和讨论",
+      "cmd.topics": "浏览 HN 话题",
+      "setting.default_topic": "默认话题",
+      "setting.story_count": "条目数量",
+      "setting.story_count_tip": "每次获取的条目数（1-60）",
+      "topic.frontpage": "首页",
+      "topic.newest": "最新",
+      "topic.ask": "问 HN",
+      "topic.show": "秀 HN",
+      "topic.best": "最佳",
+      "topic.active": "热议",
+      "topic.jobs": "招聘",
+      "topic.launches": "发布",
+      "topic.polls": "投票",
+      "topic.pool": "候选池",
+      "topic.classic": "经典",
+      "topic.invited": "特邀",
+      "topic.bestcomments": "最佳评论",
+      "topic.newcomments": "最新评论",
+      "topic.whoishiring": "谁在招人",
+      "action.open": "打开原文",
+      "action.comments": "打开评论",
+      "action.copy_title": "复制标题",
+      "action.copy_url": "复制链接",
+      "action.copy_comments": "复制评论链接",
+      "action.open_hn": "打开 Hacker News",
+      "action.switch": "切换话题",
+      "hint.switch": "切换到其他 HN 话题",
+      "error.fetch": "加载 Hacker News 失败",
+      "error.empty": "这个话题没有条目",
+      "error.none": "没有匹配的条目",
+      "label.by": "作者",
+      "label.comments": "评论",
+      "rel.just_now": "刚刚",
+      "rel.minutes_ago": "分钟前",
+      "rel.hours_ago": "小时前",
+      "rel.days_ago": "天前",
+      "rel.minutes_later": "分钟后",
+      "rel.hours_later": "小时后",
+      "rel.days_later": "天后"
+    }
+  }
+}

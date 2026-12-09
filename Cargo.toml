@@ -1,0 +1,20 @@
+﻿[package]
+name = "wox-plugin-hackernews"
+version = "2.0.0"
+edition = "2021"
+
+[lib]
+name = "wox_plugin_hackernews"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wox-plugin = "0.1.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
