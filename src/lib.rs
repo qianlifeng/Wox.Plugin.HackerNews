@@ -1,11 +1,14 @@
+mod widget;
+
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 use wox_plugin::{
-    export_wox_plugin, Context, CopyParams, HttpFetchOption, InitParams, OpenUrlOption, PlainQuery,
-    PluginResult, Query, QueryResponse, QueryResult, QueryResultAction, QueryResultRestore,
-    QueryResultTail, ReadCacheOption, RestoreQueryResultRequest, WoxApi, WoxImage, WoxPlugin,
-    WriteCacheOption,
+    export_wox_plugin, Context, CopyParams, GetWidgetSnapshotsOption, GetWidgetSnapshotsResult,
+    HttpFetchOption, InitParams, OpenUrlOption, PlainQuery, PluginResult, Query, QueryResponse,
+    QueryResult, QueryResultAction, QueryResultRestore, QueryResultTail, ReadCacheOption,
+    RestoreQueryResultRequest, RunWidgetActionOption, RunWidgetActionResult, WoxApi, WoxImage,
+    WoxPlugin, WriteCacheOption,
 };
 
 const OPEN_ICON_SVG: &str = r#"<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--wox-theme-icon-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5h5v5M19 5l-9 9"/><path d="M13 7H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7"/></svg>"#;
@@ -620,8 +623,20 @@ fn fetch_algolia(
 
 /// Loads stories from cache, then RSS, then Algolia; Err carries the first failure message.
 fn fetch_feed(ctx: &Context, api: &WoxApi, topic: &str, count: i64) -> Result<Vec<Story>, String> {
-    if let Some(cached) = read_feed_cache(ctx, api, topic, count) {
-        return Ok(cached);
+    fetch_feed_with_force(ctx, api, topic, count, false)
+}
+
+fn fetch_feed_with_force(
+    ctx: &Context,
+    api: &WoxApi,
+    topic: &str,
+    count: i64,
+    force_refresh: bool,
+) -> Result<Vec<Story>, String> {
+    if !force_refresh {
+        if let Some(cached) = read_feed_cache(ctx, api, topic, count) {
+            return Ok(cached);
+        }
     }
     let mut errors: Vec<String> = Vec::new();
     for loader in [fetch_rss, fetch_algolia] {
@@ -1094,6 +1109,24 @@ impl WoxPlugin for HackerNewsPlugin {
         } else {
             result.with_identity_key(request.identity_key)
         }))
+    }
+
+    fn get_widget_snapshots(
+        &mut self,
+        ctx: &Context,
+        api: &WoxApi,
+        option: GetWidgetSnapshotsOption,
+    ) -> PluginResult<GetWidgetSnapshotsResult> {
+        widget::snapshots(ctx, api, option)
+    }
+
+    fn run_widget_action(
+        &mut self,
+        ctx: &Context,
+        api: &WoxApi,
+        option: RunWidgetActionOption,
+    ) -> PluginResult<RunWidgetActionResult> {
+        widget::widget_action(ctx, api, option)
     }
 }
 

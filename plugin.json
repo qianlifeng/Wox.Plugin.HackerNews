@@ -2,7 +2,7 @@
   "Id": "a7c3e9f2-4b81-4d6e-9f1a-2c8d5e0b7a13",
   "Name": "i18n:plugin_name",
   "Author": "qianlifeng",
-  "Version": "2.0.0",
+  "Version": "2.1.0",
   "MinWoxVersion": "2.5.2",
   "Description": "i18n:plugin_description",
   "Icon": "relative:images/app.svg",
@@ -148,6 +148,75 @@
       }
     }
   ],
+  "Widgets": [
+    {
+      "Id": "stories",
+      "Name": "i18n:widget.stories_name",
+      "Description": "i18n:widget.stories_description",
+      "Template": "list",
+      "Title": "i18n:widget.stories_name",
+      "TitleIcon": "relative:images/app.svg",
+      "RefreshIntervalSeconds": 300,
+      "SettingDefinitions": [
+        {
+          "Type": "select",
+          "Value": {
+            "Key": "topic",
+            "Label": "i18n:widget.topic_label",
+            "DefaultValue": "frontpage",
+            "Options": [
+              {
+                "Label": "i18n:topic.frontpage",
+                "Value": "frontpage"
+              },
+              {
+                "Label": "i18n:topic.newest",
+                "Value": "newest"
+              },
+              {
+                "Label": "i18n:topic.best",
+                "Value": "best"
+              },
+              {
+                "Label": "i18n:topic.ask",
+                "Value": "ask"
+              },
+              {
+                "Label": "i18n:topic.show",
+                "Value": "show"
+              },
+              {
+                "Label": "i18n:topic.active",
+                "Value": "active"
+              },
+              {
+                "Label": "i18n:topic.jobs",
+                "Value": "jobs"
+              }
+            ]
+          }
+        },
+        {
+          "Type": "select",
+          "Value": {
+            "Key": "open_target",
+            "Label": "i18n:widget.open_target_label",
+            "DefaultValue": "article",
+            "Options": [
+              {
+                "Label": "i18n:action.open",
+                "Value": "article"
+              },
+              {
+                "Label": "i18n:action.comments",
+                "Value": "comments"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
   "I18n": {
     "en_US": {
       "plugin_name": "Hacker News",
@@ -190,7 +259,13 @@
       "rel.days_ago": "d ago",
       "rel.minutes_later": "m later",
       "rel.hours_later": "h later",
-      "rel.days_later": "d later"
+      "rel.days_later": "d later",
+      "widget.stories_name": "Hacker News",
+      "widget.stories_description": "Browse top stories from your chosen Hacker News topic",
+      "widget.topic_label": "Topic",
+      "widget.open_target_label": "Click action",
+      "widget.open_story": "Open {title}",
+      "widget.empty_subtitle": "Try refreshing or choosing another topic"
     },
     "zh_CN": {
       "plugin_name": "Hacker News",
@@ -233,7 +308,13 @@
       "rel.days_ago": "天前",
       "rel.minutes_later": "分钟后",
       "rel.hours_later": "小时后",
-      "rel.days_later": "天后"
+      "rel.days_later": "天后",
+      "widget.stories_name": "Hacker News",
+      "widget.stories_description": "浏览指定话题的 Hacker News 热门内容",
+      "widget.topic_label": "话题",
+      "widget.open_target_label": "点击行为",
+      "widget.open_story": "打开 {title}",
+      "widget.empty_subtitle": "尝试刷新或切换其他话题"
     }
   }
 }
