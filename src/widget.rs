@@ -6,7 +6,7 @@ use std::collections::{HashMap, HashSet};
 use wox_plugin::{
     Context, GetWidgetSnapshotsOption, GetWidgetSnapshotsResult, OpenUrlOption, PluginResult,
     RunWidgetActionOption, RunWidgetActionResult, WidgetAction, WidgetEmptyState, WidgetItem,
-    WidgetReason, WidgetSnapshot, WoxApi,
+    WidgetReason, WidgetRequest, WidgetSnapshot, WoxApi,
 };
 
 pub const STORIES_WIDGET_ID: &str = "stories";
@@ -46,8 +46,20 @@ fn resolve_widget_url(action_id: &str) -> Option<String> {
     None
 }
 
+// Wox splits a 12-unit row into cards, then paginates list cards into up to
+// three columns of three stories. A partial final page can have wider columns.
+fn show_story_accessory(width: i32, total: usize, index: usize) -> bool {
+    const ROWS_PER_COLUMN: usize = 3;
+    const MIN_UNITS_WITH_ACCESSORY: i32 = 4;
+    let page_size = (width / 3).clamp(1, 3) as usize * ROWS_PER_COLUMN;
+    let page_start = index / page_size * page_size;
+    let page_items = (total - page_start).min(page_size);
+    let columns = page_items.div_ceil(ROWS_PER_COLUMN);
+    width >= MIN_UNITS_WITH_ACCESSORY * columns as i32
+}
+
 fn build_stories_card(
-    instance_id: String,
+    request: &WidgetRequest,
     topic: &str,
     topic_label: &str,
     open_target: &str,
@@ -62,7 +74,8 @@ fn build_stories_card(
     let mut actions = Vec::new();
     let mut seen_actions = HashSet::new();
 
-    for (idx, story) in stories.iter().take(MAX_ITEMS).enumerate() {
+    let stories = &stories[..stories.len().min(MAX_ITEMS)];
+    for (idx, story) in stories.iter().enumerate() {
         let title = if story.title.trim().is_empty() {
             "Untitled"
         } else {
@@ -74,14 +87,18 @@ fn build_stories_card(
             by_label,
             comments_label,
         );
-        let mut acc_parts = Vec::new();
-        if story.points > 0 {
-            acc_parts.push(format!("{} ▲", story.points));
-        }
-        if let Some(ts) = parse_pubdate(&story.pub_date) {
-            acc_parts.push(relative_text(now - ts, rel_tr));
-        }
-        let accessory = (!acc_parts.is_empty()).then(|| acc_parts.join(" · "));
+        let accessory = if show_story_accessory(request.width, stories.len(), idx) {
+            let mut parts = Vec::new();
+            if story.points > 0 {
+                parts.push(format!("{} ▲", story.points));
+            }
+            if let Some(ts) = parse_pubdate(&story.pub_date) {
+                parts.push(relative_text(now - ts, rel_tr));
+            }
+            (!parts.is_empty()).then(|| parts.join(" · "))
+        } else {
+            None
+        };
 
         let url = story_target_url(story, open_target);
         let action_id = if url.starts_with("https://") || url.starts_with("http://") {
@@ -128,7 +145,7 @@ fn build_stories_card(
     };
 
     WidgetSnapshot {
-        instance_id,
+        instance_id: request.instance_id.clone(),
         title: title_override,
         items: Some(items),
         actions: Some(actions),
@@ -191,7 +208,7 @@ pub(crate) fn snapshots(
             Ok(stories) => {
                 let topic_label = translate_or(ctx, api, &format!("topic.{topic}"), &topic);
                 snapshots.push(build_stories_card(
-                    req.instance_id,
+                    &req,
                     &topic,
                     &topic_label,
                     open_target,
@@ -261,7 +278,11 @@ mod tests {
         let now = parse_pubdate("2025-12-09T15:00:00Z").unwrap();
 
         let article_card = build_stories_card(
-            "w1".into(),
+            &WidgetRequest {
+                instance_id: "w1".into(),
+                width: 4,
+                ..Default::default()
+            },
             "frontpage",
             "Front page",
             "article",
@@ -288,7 +309,11 @@ mod tests {
         }
 
         let comments_card = build_stories_card(
-            "w2".into(),
+            &WidgetRequest {
+                instance_id: "w2".into(),
+                width: 3,
+                ..Default::default()
+            },
             "ask",
             "Ask HN",
             "comments",
@@ -300,10 +325,33 @@ mod tests {
             &tr,
         );
         assert_eq!(comments_card.title.as_deref(), Some("HN · Ask HN"));
+        let compact_items = comments_card.items.unwrap();
+        for (compact, wide) in compact_items.iter().zip(&items) {
+            assert_eq!(compact.title, wide.title);
+            assert_eq!(compact.subtitle, wide.subtitle);
+            assert!(compact.accessory.is_none());
+        }
         assert_eq!(
-            comments_card.items.unwrap()[0].action_id.as_deref(),
+            compact_items[0].action_id.as_deref(),
             Some("open/https://news.ycombinator.com/item?id=1")
         );
+    }
+
+    #[test]
+    fn accessories_follow_available_space_per_column() {
+        for width in 3..=12 {
+            for index in 0..MAX_ITEMS {
+                let expected = matches!(width, 4 | 5 | 8 | 12) || (width >= 9 && index >= 9);
+                assert_eq!(
+                    show_story_accessory(width, MAX_ITEMS, index),
+                    expected,
+                    "width {width}, story {index}"
+                );
+            }
+        }
+        assert!(show_story_accessory(6, 3, 0));
+        assert!(!show_story_accessory(6, 4, 0));
+        assert!(!show_story_accessory(0, 1, 0));
     }
 
     #[test]
